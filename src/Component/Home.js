@@ -1,4 +1,4 @@
-import React, { useState, } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Button,
   InputLabel,
@@ -12,13 +12,37 @@ import {
   TableRow,
   TableBody,
   Grid,
+  TextField,
+  List,
+  ListItem,
+  ListItemText
 } from '@material-ui/core'
 import { Graph } from 'react-d3-graph'
 import findShortestPath from '../utils/shortestPath'
+import Trie from '../utils/Trie'
 
 const Home = () => {
   const restaurants = ["R1", "R2", "R3"]
   const houses = ["H1", "H2", "H3", "H4", "H5"]
+  
+  const [trie] = useState(new Trie());
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+
+  useEffect(() => {
+    [...restaurants, ...houses].forEach(item => trie.insert(item));
+  }, [trie]);
+
+  const handleSearch = (e) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    if (query) {
+      setSearchResults(trie.search(query));
+    } else {
+      setSearchResults([]);
+    }
+  }
+
   const [deliveryExecutives, updateDeliveryExecutives] = useState([
     {
       name: "D1",
@@ -249,6 +273,26 @@ const Home = () => {
         <Grid container>
           <Grid xs={12}>
             <h3>Live Ordering System</h3>
+            <div style={{ padding: '20px' }}>
+              <TextField
+                label="Search Location (e.g., R1, H1)"
+                variant="outlined"
+                value={searchQuery}
+                onChange={handleSearch}
+                fullWidth
+              />
+              {searchResults.length > 0 && (
+                <Paper style={{ maxHeight: 200, overflow: 'auto', position: 'absolute', zIndex: 10 }}>
+                  <List>
+                    {searchResults.map((result, index) => (
+                      <ListItem key={index} button>
+                        <ListItemText primary={result} />
+                      </ListItem>
+                    ))}
+                  </List>
+                </Paper>
+              )}
+            </div>
           </Grid>
         </Grid>
         <Grid container>
